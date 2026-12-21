@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mocton SignGuard — Parano1d Demo</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8}
+  .app{display:flex;min-height:100vh}
+  aside{width:240px;background:#111830;padding:20px 14px;border-right:1px solid #26305a;position:sticky;top:0;height:100vh}
+  .logo{font-size:22px;font-weight:800}.logo span{color:#5eead4}
+  .sub{color:#93a0c4;font-size:12px;margin:4px 0 22px}
+  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#c6cdea;padding:12px 14px;border-radius:10px;font-size:15px;cursor:pointer;margin-bottom:4px}
+  nav button:hover{background:#1a2347} nav button.active{background:#0f766e;color:#fff;font-weight:700}
+  .badge{background:#f59e0b;color:#111;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;float:right}
+  main{flex:1;padding:26px;max-width:980px}
+  h1{margin:0 0 4px;font-size:26px} .muted{color:#93a0c4}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+  .card{background:#141c3a;border:1px solid #26305a;border-radius:14px;padding:16px}
+  .card .big{font-size:26px;font-weight:800;margin-top:6px}
+  .card .lbl{color:#93a0c4;font-size:13px}
+  label{display:block;margin:14px 0 6px;color:#c6cdea;font-size:14px}
+  input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #33407a;background:#0d1430;color:#fff;font-size:15px}
+  .btn{background:#0f766e;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:18px}
+  .btn:hover{background:#14b8a6}.btn.danger{background:#b91c1c}.btn.ghost{background:#26305a}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .explain{background:#0d2b26;border:1px solid #0f766e;border-radius:14px;padding:16px;margin-top:18px}
+  .warn{background:#3a1414;border:1px solid #b91c1c;border-radius:10px;padding:10px 14px;margin-top:10px;color:#fecaca}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}
+  .pending{background:#f59e0b;color:#111}.sent{background:#22c55e;color:#052e12}.rejected{background:#ef4444;color:#fff}.draft{background:#64748b;color:#fff}
+  .tx{border:1px solid #26305a;border-radius:14px;padding:16px;margin:12px 0;background:#141c3a}
+  .sigs{margin:10px 0}.sig{display:inline-block;border:1px solid #33407a;border-radius:99px;padding:4px 12px;margin-right:8px;font-size:13px;color:#93a0c4}
+  .sig.done{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .hidden{display:none}
+  @media(max-width:760px){aside{width:170px}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">Mocton <span>SignGuard</span></div>
+  <div class="sub">Parano1d Global Hackathon<br>Demo lokal, bukan wallet asli</div>
+  <nav id="nav">
+    <button data-page="dashboard" class="active">Dashboard Wallet</button>
+    <button data-page="create">Buat Transaksi</button>
+    <button data-page="approve">Approval Guardian <span class="badge" id="pendingBadge">0</span></button>
+    <button data-page="history">Riwayat</button>
+    <button data-page="settings">Pengaturan Threshold</button>
+  </nav>
+</aside>
+<main>
+  <section id="page-dashboard">
+    <h1>Dashboard Wallet</h1>
+    <p class="muted">Wallet bocor satu saja dana tetap aman. Transaksi baru terkirim penuh sesudah signature ke-2.</p>
+    <div class="grid">
+      <div class="card"><div class="lbl">Saldo demo</div><div class="big" id="balance">12.500 NOID</div><div class="muted">parano1d1owner...7f3a</div></div>
+      <div class="card"><div class="lbl">Aturan signature</div><div class="big" id="ruleText">2 dari 3</div><div class="muted">Owner + guardian</div></div>
+      <div class="card"><div class="lbl">Menunggu approval</div><div class="big" id="pendingCount">0</div><div class="muted">belum terkirim</div></div>
+      <div class="card"><div class="lbl">Terkirim</div><div class="big" id="sentCount">0</div><div class="muted">signature lengkap</div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Wallet penanda tangan</div>
+      <div id="signerList" style="margin-top:10px"></div>
+    </div>
+    <button class="btn ghost" onclick="resetDemo()">Reset demo</button>
+  </section>
+
+  <section id="page-create" class="hidden">
+    <h1>Buat Transaksi</h1>
+    <p class="muted">Penjelasan bahasa manusia muncul sebelum kamu tanda tangan.</p>
+    <label>Jenis</label>
+    <select id="fType" onchange="preview()">
+      <option value="transfer">Kirim token</option>
+      <option value="approval">Approval spender</option>
+      <option value="permit">Permit</option>
+    </select>
+    <label>Tujuan / spender</label>
+    <input id="fTo" value="parano1d1toko...4d2e" oninput="preview()">
+    <label>Jumlah</label>
+    <input id="fAmount" type="number" value="50" oninput="preview()">
+    <label>Token</label>
+    <input id="fToken" value="NOID" oninput="preview()">
+    <label class="row" style="gap:8px"><input id="fUnlimited" type="checkbox" style="width:auto" onchange="preview()"> Approval unlimited</label>
+    <div class="explain" id="explainBox"></div>
+    <button class="btn" onclick="createAndSign()">Tanda tangan 1 — Wallet Utama</button>
+    <p class="muted">Sesudah signature 1 statusnya pending. Dana belum bergerak sampai guardian approve.</p>
+  </section>
+
+  <section id="page-approve" class="hidden">
+    <h1>Approval Guardian</h1>
+    <p class="muted">Halaman wallet kedua. Di sini guardian memeriksa penjelasan yang sama, lalu approve atau tolak.</p>
+    <label>Tanda tangan sebagai</label>
+    <select id="approveAs">
+      <option value="guardian">Guardian Wallet</option>
+      <option value="backup">Backup Wallet</option>
+    </select>
+    <div id="pendingList"></div>
+  </section>
+
+  <section id="page-history" class="hidden">
+    <h1>Riwayat</h1>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="page-settings" class="hidden">
+    <h1>Pengaturan Threshold</h1>
+    <p class="muted">Custom: berapa signature wajib sebelum transaksi terkirim penuh.</p>
+    <label>Signature wajib</label>
+    <select id="thresholdSel">
+      <option value="1">1 dari 3, tanpa guardian</option>
+      <option value="2" selected>2 dari 3, owner + 1 guardian</option>
+      <option value="3">3 dari 3, semua wallet</option>
+    </select>
+    <button class="btn" onclick="saveThreshold()">Simpan aturan</button>
+    <p class="muted" id="thresholdNote"></p>
+  </section>
+</main>
+</div>
+<script src="core.js"></script>
+<script>
+var state = load() || seed();
+function seed(){
+  var t1 = SignGuard.createTx({id:'TX-DEMO1',to:'parano1d1toko...4d2e',amount:50,token:'NOID'},2);
+  SignGuard.sign(t1,'owner');
+  var t2 = SignGuard.createTx({id:'TX-DEMO2',type:'approval',to:'spender-asing...77aa',amount:10,token:'NOID',unlimited:true},2);
+  SignGuard.sign(t2,'owner');
+  return {threshold:2, txs:[t1,t2]};
+}
+function load(){ try{return JSON.parse(localStorage.getItem('signguard'));}catch(e){return null;} }
+function save(){ localStorage.setItem('signguard', JSON.stringify(state)); render(); }
+function resetDemo(){ state = seed(); save(); show('dashboard'); }
+function show(page){
+  document.querySelectorAll('main section').forEach(function(s){s.classList.add('hidden');});
+  document.getElementById('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active', b.dataset.page===page);});
+}
+document.getElementById('nav').addEventListener('click', function(e){
+  if(e.target.dataset.page) show(e.target.dataset.page);
+});
+function formTx(){
+  return {type:document.getElementById('fType').value, to:document.getElementById('fTo').value,
+    amount:document.getElementById('fAmount').value, token:document.getElementById('fToken').value,
+    unlimited:document.getElementById('fUnlimited').checked};
+}
+function explainHtml(tx){
+  var ex = tx.explanation || SignGuard.explain(tx);
+  var h = '<b>Artinya buat kamu, risiko ' + ex.risk + ':</b><ul>' +
+    ex.lines.map(function(l){return '<li>'+l+'</li>';}).join('') + '</ul>';
+  ex.warnings.forEach(function(w){ h += '<div class="warn">Peringatan: ' + w + '</div>'; });
+  return h;
+}
+function preview(){
+  document.getElementById('explainBox').innerHTML = explainHtml(formTx());
+}
+function createAndSign(){
+  var tx = SignGuard.createTx(formTx(), state.threshold);
+  SignGuard.sign(tx, 'owner');
+  state.txs.unshift(tx); save();
+  show(tx.status === 'sent' ? 'history' : 'approve');
+}
+function act(id, action){
+  var tx = state.txs.find(function(t){return t.id===id;});
+  var who = document.getElementById('approveAs').value;
+  var r = action === 'sign' ? SignGuard.sign(tx, who) : SignGuard.reject(tx, who);
+  if(!r.ok) alert(r.reason);
+  save();
+}
+function txHtml(tx, withActions){
+  var sigs = SignGuard.SIGNERS.map(function(s){
+    var done = tx.signatures.indexOf(s.id) !== -1;
+    return '<span class="sig'+(done?' done':'')+'">'+(done?'✓ ':'')+s.name+'</span>';
+  }).join('');
+  var h = '<div class="tx"><div class="row"><b>'+tx.id+'</b>' +
+    '<span class="pill '+tx.status+'">'+tx.status.toUpperCase()+'</span>' +
+    '<span>'+tx.amount+' '+tx.token+' → '+tx.to+'</span></div>' +
+    '<div class="sigs">'+sigs+' <span class="muted">'+tx.signatures.length+'/'+tx.threshold+' signature</span></div>' +
+    '<div class="explain">'+explainHtml(tx)+'</div>';
+  if(tx.status==='pending') h += '<p class="muted">Belum terkirim. Dana belum bergerak.</p>';
+  if(tx.status==='sent') h += '<p>✅ Terkirim penuh. Hash demo: '+tx.txHash+'</p>';
+  if(tx.status==='rejected') h += '<p>⛔ Ditolak guardian. Dana tidak bergerak.</p>';
+  if(withActions && tx.status==='pending'){
+    h += '<div class="row"><button class="btn" onclick="act(\''+tx.id+'\',\'sign\')">Approve — signature berikutnya</button>' +
+         '<button class="btn danger" onclick="act(\''+tx.id+'\',\'reject\')">Tolak</button></div>';
+  }
+  return h + '</div>';
+}
+function saveThreshold(){
+  state.threshold = Number(document.getElementById('thresholdSel').value);
+  document.getElementById('thresholdNote').textContent =
+    'Aturan baru berlaku untuk transaksi berikutnya: ' + state.threshold + ' dari 3 signature.';
+  save();
+}
+function render(){
+  var pending = state.txs.filter(function(t){return t.status==='pending';});
+  var sent = state.txs.filter(function(t){return t.status==='sent';});
+  document.getElementById('pendingBadge').textContent = pending.length;
+  document.getElementById('pendingCount').textContent = pending.length;
+  document.getElementById('sentCount').textContent = sent.length;
+  document.getElementById('ruleText').textContent = state.threshold + ' dari 3';
+  document.getElementById('thresholdSel').value = String(state.threshold);
+  document.getElementById('signerList').innerHTML = SignGuard.SIGNERS.map(function(s){
+    return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #26305a">' +
+      '<span><b>'+s.name+'</b> <span class="muted">'+s.role+'</span></span><span class="muted">'+s.address+'</span></div>';
+  }).join('');
+  document.getElementById('pendingList').innerHTML = pending.length ?
+    pending.map(function(t){return txHtml(t,true);}).join('') :
+    '<p class="muted">Tidak ada transaksi menunggu approval.</p>';
+  document.getElementById('historyList').innerHTML = state.txs.length ?
+    state.txs.map(function(t){return txHtml(t,false);}).join('') :
+    '<p class="muted">Belum ada transaksi.</p>';
+}
+preview(); render();
+</script>
+</body>
+</html>

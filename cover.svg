@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect width="1600" height="900" fill="#0A1E2A"/>
+  <!-- Accent bar -->
+  <rect x="124" y="186" width="72" height="10" fill="#35D461"/>
+  <rect x="196" y="186" width="72" height="10" fill="#FFB92E"/>
+  <!-- Wordmark -->
+  <text x="120" y="332" font-family="Liberation Sans, Arial, sans-serif"
+        font-size="124" font-weight="700" letter-spacing="2" fill="#F4F6F1">MOCTON</text>
+  <text x="120" y="462" font-family="Liberation Sans, Arial, sans-serif"
+        font-size="124" font-weight="700" letter-spacing="2" fill="#35D461">SIGNGUARD</text>
+  <text x="124" y="562" font-family="Liberation Sans, Arial, sans-serif"
+        font-size="42" fill="#F4F6F1">Guardian co-sign before you send.</text>
+  <text x="124" y="628" font-family="Liberation Sans, Arial, sans-serif"
+        font-size="33" fill="#FFB92E">Two keys. One transaction. No blind signing.</text>
+  <!-- Shield with two symmetric guardian keys -->
+  <g transform="translate(809,72) scale(1.45)">
+    <path d="M256 60 L398 112 V248 C398 348 338 420 256 454 C174 420 114 348 114 248 V112 Z"
+          fill="#0F2B3A" stroke="#F4F6F1" stroke-width="18" stroke-linejoin="round"/>
+    <g fill="none" stroke="#35D461" stroke-width="27" stroke-linecap="round">
+      <circle cx="206" cy="196" r="40"/>
+      <path d="M206 236 V360 M206 308 H244 M206 344 H244"/>
+    </g>
+    <g fill="none" stroke="#FFB92E" stroke-width="27" stroke-linecap="round">
+      <circle cx="306" cy="196" r="40"/>
+      <path d="M306 236 V360 M306 308 H268 M306 344 H268"/>
+    </g>
+  </g>
+  <!-- Bottom rule, split green / amber -->
+  <rect x="0" y="886" width="800" height="14" fill="#35D461"/>
+  <rect x="800" y="886" width="800" height="14" fill="#FFB92E"/>
+</svg>
