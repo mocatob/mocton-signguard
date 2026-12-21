@@ -113,3 +113,12 @@ Hasil 22 Desember 2026: 6/6 PASS.
 Sambungkan core.js ke wallet dan SDK Parano1d asli, ganti signature
 demo dengan signature wallet builder, deploy halaman publik, rekam
 video demo alur pending ke sent dan guardian menolak.
+
+## License
+
+The code in this repository is licensed under the [MIT License](LICENSE).
+
+The Mocton name, logo, and brand assets (including `logo.png`, `logo.svg`,
+`cover.png`, and `cover.svg`) are not covered by the MIT License and remain
+the property of Mocton. Please do not use them to imply endorsement or
+affiliation.
