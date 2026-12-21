@@ -2,117 +2,93 @@
 
 **A wallet is only as safe as the signature it asks you to approve.**
 
-Mocton SignGuard is a Parano1d hackathon build: every transaction is
-explained in plain human language first, then held pending until a
-second signature arrives. The owner signs, a guardian wallet co-signs,
-and only then is the transaction sent in full. Threshold is custom:
-1-of-3, 2-of-3, or 3-of-3.
+Mocton SignGuard is a Parano1d Global Hackathon build (Developer Tools &
+Data, accepted). Every signature request is explained in plain English,
+scored for phishing and drainer risk, and then held pending until a
+guardian wallet co-signs. One leaked wallet cannot move funds on its own.
+
+Project page: https://hackathon.parano1d.org/projects/mocton-signguard-67822661
 
 ## Problem
 
 Phishing and drainer sites trick users into signing approvals and
-permits they do not understand. One compromised wallet or one blind
-signature can empty an account.
+permits they do not understand, from lookalike domains, with urgent
+"claim your free airdrop" language. One blind signature can empty an
+account, and the wallet prompt rarely explains what is really happening.
 
-## Solution
+## What the build does
 
-- Plain-language explanation before signing: destination, amount,
-  unlimited approval and permit warnings.
-- Guardian co-sign: signature 2 from another wallet, or a custom
-  threshold, is required before a transaction is sent.
-- Guardian approval page with the same explanation, approve or reject.
-- Pending, sent, and rejected states with full history.
-- If one wallet leaks, funds stay safe: a single signature cannot move
-  anything on its own.
+- **Plain-English explanation** before anyone signs: what moves, to
+  whom, whether the allowance is unlimited, and who requested it.
+- **Risk scoring, 0 to 100** with named findings: unlimited approval,
+  permit signature, large amount, first-time recipient, zero address.
+- **Phishing detection** over the request context: lookalike brand
+  domains, unknown origin, plain HTTP, shortened links, raw IP origins,
+  punycode domains, lure language, and any request mentioning a seed
+  phrase or private key.
+- **Guardian co-sign threshold, custom**: base rule 1-of-3, 2-of-3, or
+  3-of-3. HIGH and CRITICAL risk automatically escalate the required
+  signatures, even if the base rule is 1-of-3.
+- **Hard-block policy**: optionally, CRITICAL risk requests cannot be
+  sent at all, no matter who signs.
+- **Guardian approval page**: the second wallet sees the same
+  explanation and risk score, then approves or rejects. Pending, sent,
+  and rejected states, with funds never moving before the threshold.
+- **Hash-chained audit log**: every create, signature, rejection, policy
+  change, and policy block is appended with a link to the previous
+  entry's hash. Editing any entry breaks verification.
 
 ## Demo
 
-Open `index.html`, or run `python3 -m http.server 8765` and visit
-`http://localhost:8765`. This is a local demo with demo data only, no
-real wallet, no real signature, no real transaction.
-
-Menus: Dashboard Wallet, Create Transaction, Guardian Approval,
-History, Threshold Settings.
-
-## Tests
-
-`node test.js` — 6/6 PASS (22 December 2026): one signature stays
-pending, two signatures send in full, guardian rejection blocks the
-transaction, custom 3-of-3 threshold, duplicate signature rejected,
-unlimited approval warning.
-
-## Roadmap, build 1–14 January 2027
-
-Connect `core.js` to the real Parano1d wallet and SDK, replace demo
-signatures with builder-wallet signatures, deploy a public demo page,
-and record the pending-to-sent and guardian-rejection flows.
-
----
-
-# Mocton SignGuard — Demo Parano1d
-
-Aplikasi web lokal siap demo. Bukan wallet asli, tidak ada tanda tangan
-atau transaksi nyata. Semua data demo di browser (localStorage).
-
-## Jalankan
-
-Buka `index.html` langsung di browser, atau:
+Open `index.html`, or run a local server:
 
 ```bash
-cd ~/workspace/parano1d-signguard-2026-12-22
 python3 -m http.server 8765
-# buka http://localhost:8765
+# visit http://localhost:8765
 ```
 
-## Menu
+This is a local demo with demo data only: no real wallet, no real
+signature, no real transaction. State lives in browser localStorage.
 
-1. Dashboard Wallet, saldo demo, aturan signature, jumlah pending dan terkirim, daftar wallet penanda tangan.
-2. Buat Transaksi, kirim token, approval spender, permit. Penjelasan bahasa manusia dan peringatan risiko muncul sebelum tanda tangan, termasuk approval unlimited dan permit.
-3. Approval Guardian, halaman wallet kedua. Guardian atau backup approve atau tolak, dengan penjelasan yang sama.
-4. Riwayat, semua transaksi dengan status pending, sent, rejected.
-5. Pengaturan Threshold, custom 1 dari 3, 2 dari 3, atau 3 dari 3.
+Try the built-in scenarios on the New Transaction page:
 
-## Alur demo untuk juri
+1. **Legit payment** scores LOW and needs the base 2 signatures.
+2. **Phishing approval** (lookalike domain, unlimited approval, lure
+   language) scores CRITICAL and escalates to 3 signatures.
+3. **Permit drainer** (HTTP shortener, large permit) scores HIGH or
+   CRITICAL. Reject it from Guardian Approval and watch the audit log.
 
-1. Buat Transaksi, isi 50 NOID, baca penjelasan, klik Tanda tangan 1.
-   Status pending, dana belum bergerak.
-2. Approval Guardian, klik Approve signature ke-2.
-   Status sent, terkirim penuh, hash demo muncul di Riwayat.
-3. Ulangi transaksi approval unlimited, peringatan risiko tinggi muncul.
-   Di halaman guardian klik Tolak. Status rejected, dana tidak bergerak.
-4. Pengaturan Threshold, ganti 3 dari 3. Transaksi berikutnya butuh
-   owner, guardian, dan backup.
-
-Inti idenya: wallet utama bocor satu saja dana tetap aman, karena
-transaksi baru terkirim penuh sesudah signature tambahan wallet lain.
-
-## Tes
+## Tests
 
 ```bash
 node test.js
 ```
 
-Hasil 22 Desember 2026: 6/6 PASS.
+16/16 PASS (22 December 2026): legit payment LOW risk, one signature
+stays pending, guardian co-sign sends in full, guardian rejection
+blocks, custom 3-of-3 threshold, duplicate signature refused, phishing
+unlimited approval CRITICAL with lookalike-domain finding, HIGH risk
+threshold escalation from a 1-of-3 base, hard-block policy, phishing
+detector origin cases (HTTP, shortener, IP, punycode, trusted origin
+clean), seed-phrase request CRITICAL, large amount and new recipient
+scoring, plain-English explanation, audit log recording and
+verification, audit tamper detection, audit hash chaining.
 
-- 1 signature = pending, belum terkirim
-- 2 signature = sent penuh
-- guardian menolak = rejected, tidak terkirim
-- custom threshold 3 dari 3
-- signature ganda wallet sama ditolak
-- approval unlimited dijelaskan dengan warning risiko tinggi
+## Files
 
-## File
+- `index.html` — the app: Dashboard, New Transaction, Guardian
+  Approval, Audit Log, Security Policy
+- `core.js` — security engine: risk scoring, phishing detection,
+  guardian threshold, audit log (works in browser and Node)
+- `test.js` — the test suite above
+- `logo.png` / `cover.png` — Mocton brand assets, 512x512 and 1600x900
 
-- `index.html` antarmuka aplikasi
-- `core.js` logika signature, threshold, penjelasan
-- `test.js` tes alur
-- `logo.png` logo 512x512, `cover.png` cover 1600x900, sumber SVG flat dua kunci membentuk perisai
+## Roadmap, build 1 to 14 January 2027
 
-## Langkah build berikutnya, 1 sampai 14 Januari
-
-Sambungkan core.js ke wallet dan SDK Parano1d asli, ganti signature
-demo dengan signature wallet builder, deploy halaman publik, rekam
-video demo alur pending ke sent dan guardian menolak.
+Connect `core.js` to the real Parano1d wallet and SDK, replace demo
+signatures with builder-wallet signatures, verify request origins from
+the wallet prompt itself, deploy a public demo, and record the
+phishing-blocked and guardian-approved flows end to end.
 
 ## License
 

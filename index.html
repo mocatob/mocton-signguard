@@ -1,215 +1,292 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mocton SignGuard — Parano1d Demo</title>
+<title>Mocton SignGuard — Guardian Co-Sign Wallet Security</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#05070d;color:#eef2e4}
   .app{display:flex;min-height:100vh}
-  aside{width:240px;background:#111830;padding:20px 14px;border-right:1px solid #26305a;position:sticky;top:0;height:100vh}
-  .logo{font-size:22px;font-weight:800}.logo span{color:#5eead4}
-  .sub{color:#93a0c4;font-size:12px;margin:4px 0 22px}
+  aside{width:252px;background:#0a0e18;padding:22px 16px;border-right:1px solid #1d2740;position:sticky;top:0;height:100vh}
+  .brand{display:flex;gap:12px;align-items:center}.brand img{width:48px;height:48px;border-radius:12px}
+  .logo{font-size:20px;font-weight:800;line-height:1.1}.logo span{color:#c6f135}
+  .sub{color:#8b96b5;font-size:12px;margin:10px 0 22px;line-height:1.5}
   nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#c6cdea;padding:12px 14px;border-radius:10px;font-size:15px;cursor:pointer;margin-bottom:4px}
-  nav button:hover{background:#1a2347} nav button.active{background:#0f766e;color:#fff;font-weight:700}
+  nav button:hover{background:#141c33} nav button.active{background:#c6f135;color:#0a0e18;font-weight:800}
   .badge{background:#f59e0b;color:#111;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;float:right}
-  main{flex:1;padding:26px;max-width:980px}
-  h1{margin:0 0 4px;font-size:26px} .muted{color:#93a0c4}
+  main{flex:1;padding:28px;max-width:1020px}
+  h1{margin:0 0 6px;font-size:28px} .muted{color:#8b96b5;line-height:1.55}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
-  .card{background:#141c3a;border:1px solid #26305a;border-radius:14px;padding:16px}
-  .card .big{font-size:26px;font-weight:800;margin-top:6px}
-  .card .lbl{color:#93a0c4;font-size:13px}
+  .card{background:#0d1322;border:1px solid #1d2740;border-radius:16px;padding:18px}
+  .card .big{font-size:28px;font-weight:800;margin-top:6px}
+  .card .lbl{color:#8b96b5;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
   label{display:block;margin:14px 0 6px;color:#c6cdea;font-size:14px}
-  input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #33407a;background:#0d1430;color:#fff;font-size:15px}
-  .btn{background:#0f766e;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:18px}
-  .btn:hover{background:#14b8a6}.btn.danger{background:#b91c1c}.btn.ghost{background:#26305a}.btn:disabled{opacity:.45;cursor:not-allowed}
-  .explain{background:#0d2b26;border:1px solid #0f766e;border-radius:14px;padding:16px;margin-top:18px}
-  .warn{background:#3a1414;border:1px solid #b91c1c;border-radius:10px;padding:10px 14px;margin-top:10px;color:#fecaca}
+  input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #2a3757;background:#080d1a;color:#fff;font-size:15px}
+  .btn{background:#c6f135;color:#0a0e18;border:0;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;margin-top:18px}
+  .btn:hover{background:#d8ff5c}.btn.danger{background:#ef4444;color:#fff}.btn.ghost{background:#1d2740;color:#eef2e4}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .explain{background:#0c1a12;border:1px solid #2c4a1e;border-radius:16px;padding:18px;margin-top:18px}
+  .explain.critical{background:#260d0d;border-color:#7f1d1d}.explain.high{background:#261a08;border-color:#92600a}
+  .finding{border-left:4px solid #64748b;background:#0a0e18;border-radius:8px;padding:9px 12px;margin-top:8px;font-size:14px;line-height:1.45}
+  .finding.critical{border-color:#ef4444}.finding.high{border-color:#f59e0b}.finding.medium{border-color:#eab308}.finding.low{border-color:#38bdf8}
+  .meter{height:14px;background:#1d2740;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+  .meter i{display:block;height:100%;border-radius:99px;transition:width .25s}
   .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}
   .pending{background:#f59e0b;color:#111}.sent{background:#22c55e;color:#052e12}.rejected{background:#ef4444;color:#fff}.draft{background:#64748b;color:#fff}
-  .tx{border:1px solid #26305a;border-radius:14px;padding:16px;margin:12px 0;background:#141c3a}
-  .sigs{margin:10px 0}.sig{display:inline-block;border:1px solid #33407a;border-radius:99px;padding:4px 12px;margin-right:8px;font-size:13px;color:#93a0c4}
-  .sig.done{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}
+  .risk-LOW{background:#14532d;color:#bbf7d0}.risk-MEDIUM{background:#713f12;color:#fde68a}
+  .risk-HIGH{background:#7c2d12;color:#fed7aa}.risk-CRITICAL{background:#ef4444;color:#fff}
+  .tx{border:1px solid #1d2740;border-radius:16px;padding:18px;margin:12px 0;background:#0d1322}
+  .sigs{margin:10px 0}.sig{display:inline-block;border:1px solid #2a3757;border-radius:99px;padding:4px 12px;margin-right:8px;font-size:13px;color:#8b96b5}
+  .sig.done{background:#c6f135;color:#0a0e18;border-color:#c6f135;font-weight:800}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .scenario{margin:14px 0}.scenario button{margin:0 8px 8px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 8px;border-bottom:1px solid #1d2740;text-align:left;vertical-align:top}
+  th{color:#8b96b5;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+  code{color:#c6f135;font-size:12px;word-break:break-all}
   .hidden{display:none}
-  @media(max-width:760px){aside{width:170px}main{padding:16px}}
+  @media(max-width:760px){aside{width:176px}main{padding:16px}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside>
-  <div class="logo">Mocton <span>SignGuard</span></div>
-  <div class="sub">Parano1d Global Hackathon<br>Demo lokal, bukan wallet asli</div>
+  <div class="brand"><img src="logo.png" alt="Mocton logo"><div class="logo">Mocton<br><span>SignGuard</span></div></div>
+  <div class="sub">Parano1d Global Hackathon<br>Local security build. Demo data only, no real wallet, nothing is signed for real.</div>
   <nav id="nav">
-    <button data-page="dashboard" class="active">Dashboard Wallet</button>
-    <button data-page="create">Buat Transaksi</button>
-    <button data-page="approve">Approval Guardian <span class="badge" id="pendingBadge">0</span></button>
-    <button data-page="history">Riwayat</button>
-    <button data-page="settings">Pengaturan Threshold</button>
+    <button data-page="dashboard" class="active">Dashboard</button>
+    <button data-page="create">New Transaction</button>
+    <button data-page="approve">Guardian Approval <span class="badge" id="pendingBadge">0</span></button>
+    <button data-page="audit">Audit Log</button>
+    <button data-page="settings">Security Policy</button>
   </nav>
 </aside>
 <main>
   <section id="page-dashboard">
-    <h1>Dashboard Wallet</h1>
-    <p class="muted">Wallet bocor satu saja dana tetap aman. Transaksi baru terkirim penuh sesudah signature ke-2.</p>
+    <h1>One leaked wallet cannot move your funds.</h1>
+    <p class="muted">Every signature request is explained in plain English, scored for phishing and drainer risk, then held until your guardian co-signs. Risky requests automatically demand more signatures.</p>
     <div class="grid">
-      <div class="card"><div class="lbl">Saldo demo</div><div class="big" id="balance">12.500 NOID</div><div class="muted">parano1d1owner...7f3a</div></div>
-      <div class="card"><div class="lbl">Aturan signature</div><div class="big" id="ruleText">2 dari 3</div><div class="muted">Owner + guardian</div></div>
-      <div class="card"><div class="lbl">Menunggu approval</div><div class="big" id="pendingCount">0</div><div class="muted">belum terkirim</div></div>
-      <div class="card"><div class="lbl">Terkirim</div><div class="big" id="sentCount">0</div><div class="muted">signature lengkap</div></div>
+      <div class="card"><div class="lbl">Demo balance</div><div class="big">12,500 NOID</div><div class="muted">parano1d1owner...7f3a</div></div>
+      <div class="card"><div class="lbl">Base rule</div><div class="big" id="ruleText">2 of 3</div><div class="muted">owner + guardian</div></div>
+      <div class="card"><div class="lbl">Waiting for guardian</div><div class="big" id="pendingCount">0</div><div class="muted">funds have not moved</div></div>
+      <div class="card"><div class="lbl">Blocked / rejected</div><div class="big" id="blockedCount">0</div><div class="muted">drainer attempts stopped</div></div>
     </div>
-    <div class="card">
-      <div class="lbl">Wallet penanda tangan</div>
-      <div id="signerList" style="margin-top:10px"></div>
-    </div>
+    <div class="card"><div class="lbl">Signers</div><div id="signerList" style="margin-top:8px"></div></div>
     <button class="btn ghost" onclick="resetDemo()">Reset demo</button>
   </section>
 
   <section id="page-create" class="hidden">
-    <h1>Buat Transaksi</h1>
-    <p class="muted">Penjelasan bahasa manusia muncul sebelum kamu tanda tangan.</p>
-    <label>Jenis</label>
+    <h1>New Transaction</h1>
+    <p class="muted">Try a scenario, or fill the form. Risk scoring and phishing detection run live, before anyone signs.</p>
+    <div class="scenario">
+      <button class="btn ghost" onclick="scenario('legit')">Legit payment</button>
+      <button class="btn ghost" onclick="scenario('phishing')">Phishing approval</button>
+      <button class="btn ghost" onclick="scenario('permit')">Permit drainer</button>
+    </div>
+    <label>Type</label>
     <select id="fType" onchange="preview()">
-      <option value="transfer">Kirim token</option>
-      <option value="approval">Approval spender</option>
-      <option value="permit">Permit</option>
+      <option value="transfer">Send token</option>
+      <option value="approval">Token approval</option>
+      <option value="permit">Permit signature</option>
     </select>
-    <label>Tujuan / spender</label>
-    <input id="fTo" value="parano1d1toko...4d2e" oninput="preview()">
-    <label>Jumlah</label>
+    <label>Destination / spender</label>
+    <input id="fTo" value="parano1d1shop...4d2e" oninput="preview()">
+    <label>Amount</label>
     <input id="fAmount" type="number" value="50" oninput="preview()">
     <label>Token</label>
     <input id="fToken" value="NOID" oninput="preview()">
-    <label class="row" style="gap:8px"><input id="fUnlimited" type="checkbox" style="width:auto" onchange="preview()"> Approval unlimited</label>
+    <label>Requested by (origin URL)</label>
+    <input id="fOrigin" value="https://hackathon.parano1d.org" oninput="preview()">
+    <label>Message shown by the site</label>
+    <input id="fMessage" value="Pay for your order" oninput="preview()">
+    <label class="row" style="gap:8px"><input id="fUnlimited" type="checkbox" style="width:auto" onchange="preview()"> Unlimited approval</label>
+    <label class="row" style="gap:8px"><input id="fKnown" type="checkbox" style="width:auto" checked onchange="preview()"> Recipient is in my address book</label>
     <div class="explain" id="explainBox"></div>
-    <button class="btn" onclick="createAndSign()">Tanda tangan 1 — Wallet Utama</button>
-    <p class="muted">Sesudah signature 1 statusnya pending. Dana belum bergerak sampai guardian approve.</p>
+    <button class="btn" onclick="createAndSign()">Sign 1 of N — Owner Wallet</button>
+    <p class="muted">After the owner signature the request stays pending. Nothing moves until the guardian threshold is reached.</p>
   </section>
 
   <section id="page-approve" class="hidden">
-    <h1>Approval Guardian</h1>
-    <p class="muted">Halaman wallet kedua. Di sini guardian memeriksa penjelasan yang sama, lalu approve atau tolak.</p>
-    <label>Tanda tangan sebagai</label>
+    <h1>Guardian Approval</h1>
+    <p class="muted">The second wallet sees the same plain-English explanation and risk score, then approves or rejects.</p>
+    <label>Sign as</label>
     <select id="approveAs">
       <option value="guardian">Guardian Wallet</option>
       <option value="backup">Backup Wallet</option>
     </select>
     <div id="pendingList"></div>
-  </section>
-
-  <section id="page-history" class="hidden">
-    <h1>Riwayat</h1>
+    <h1 style="margin-top:30px">History</h1>
     <div id="historyList"></div>
   </section>
 
+  <section id="page-audit" class="hidden">
+    <h1>Audit Log</h1>
+    <p class="muted">Every create, signature, rejection, and policy block is appended to a hash-chained log. Edit any entry and verification fails.</p>
+    <button class="btn" onclick="verifyAudit()">Verify chain</button>
+    <p class="muted" id="auditVerdict"></p>
+    <div class="card" style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th><th>Hash</th></tr></thead>
+      <tbody id="auditBody"></tbody>
+    </table></div>
+  </section>
+
   <section id="page-settings" class="hidden">
-    <h1>Pengaturan Threshold</h1>
-    <p class="muted">Custom: berapa signature wajib sebelum transaksi terkirim penuh.</p>
-    <label>Signature wajib</label>
-    <select id="thresholdSel">
-      <option value="1">1 dari 3, tanpa guardian</option>
-      <option value="2" selected>2 dari 3, owner + 1 guardian</option>
-      <option value="3">3 dari 3, semua wallet</option>
-    </select>
-    <button class="btn" onclick="saveThreshold()">Simpan aturan</button>
-    <p class="muted" id="thresholdNote"></p>
+    <h1>Security Policy</h1>
+    <p class="muted">Custom guardian threshold. Higher risk automatically escalates the signature requirement.</p>
+    <label>Base signatures required</label>
+    <select id="baseSel"><option value="1">1 of 3, no guardian</option><option value="2" selected>2 of 3, owner + 1 guardian</option><option value="3">3 of 3, every wallet</option></select>
+    <label>HIGH risk signatures required</label>
+    <select id="highSel"><option value="2">2 of 3</option><option value="3" selected>3 of 3</option></select>
+    <label class="row" style="gap:8px"><input id="blockCritical" type="checkbox" style="width:auto"> Hard-block CRITICAL risk requests (cannot be sent at all)</label>
+    <button class="btn" onclick="savePolicy()">Save policy</button>
+    <p class="muted" id="policyNote"></p>
   </section>
 </main>
 </div>
 <script src="core.js"></script>
 <script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var state = load() || seed();
+function policy(){ return Object.assign({}, SignGuard.DEFAULT_POLICY, state.policy); }
 function seed(){
-  var t1 = SignGuard.createTx({id:'TX-DEMO1',to:'parano1d1toko...4d2e',amount:50,token:'NOID'},2);
-  SignGuard.sign(t1,'owner');
-  var t2 = SignGuard.createTx({id:'TX-DEMO2',type:'approval',to:'spender-asing...77aa',amount:10,token:'NOID',unlimited:true},2);
-  SignGuard.sign(t2,'owner');
-  return {threshold:2, txs:[t1,t2]};
+  var audit = SignGuard.createAuditLog();
+  var pol = Object.assign({}, SignGuard.DEFAULT_POLICY);
+  var t1 = SignGuard.createTx({id:'TX-DEMO1',to:'parano1d1shop...4d2e',amount:50,token:'NOID',
+    origin:'https://hackathon.parano1d.org',message:'Pay for your order',knownRecipient:true},pol,audit);
+  SignGuard.sign(t1,'owner',audit);
+  var t2 = SignGuard.createTx({id:'TX-DEMO2',type:'approval',to:'unknown-spender...77aa',amount:10,token:'NOID',unlimited:true,
+    origin:'https://parano1d-claim-free.example',message:'URGENT claim your free airdrop, verify now'},pol,audit);
+  SignGuard.sign(t2,'owner',audit);
+  return {policy:{baseThreshold:2,highRiskThreshold:3,criticalThreshold:3,blockCritical:false},txs:[t2,t1],audit:audit};
 }
-function load(){ try{return JSON.parse(localStorage.getItem('signguard'));}catch(e){return null;} }
-function save(){ localStorage.setItem('signguard', JSON.stringify(state)); render(); }
+function load(){ try{var s=JSON.parse(localStorage.getItem('signguard-v2')); return s&&s.txs?s:null;}catch(e){return null;} }
+function save(){ localStorage.setItem('signguard-v2', JSON.stringify(state)); render(); }
 function resetDemo(){ state = seed(); save(); show('dashboard'); }
 function show(page){
   document.querySelectorAll('main section').forEach(function(s){s.classList.add('hidden');});
   document.getElementById('page-'+page).classList.remove('hidden');
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active', b.dataset.page===page);});
 }
-document.getElementById('nav').addEventListener('click', function(e){
-  if(e.target.dataset.page) show(e.target.dataset.page);
-});
+document.getElementById('nav').addEventListener('click', function(e){ if(e.target.dataset.page) show(e.target.dataset.page); });
 function formTx(){
   return {type:document.getElementById('fType').value, to:document.getElementById('fTo').value,
     amount:document.getElementById('fAmount').value, token:document.getElementById('fToken').value,
-    unlimited:document.getElementById('fUnlimited').checked};
+    origin:document.getElementById('fOrigin').value, message:document.getElementById('fMessage').value,
+    unlimited:document.getElementById('fUnlimited').checked, knownRecipient:document.getElementById('fKnown').checked};
 }
+function scenario(name){
+  var s = {
+    legit:{type:'transfer',to:'parano1d1shop...4d2e',amount:50,token:'NOID',origin:'https://hackathon.parano1d.org',message:'Pay for your order',unlimited:false,known:true},
+    phishing:{type:'approval',to:'unknown-spender...77aa',amount:10,token:'NOID',origin:'https://parano1d-claim-free.example',message:'URGENT claim your free airdrop, verify now',unlimited:true,known:false},
+    permit:{type:'permit',to:'drainer...beef',amount:5000,token:'NOID',origin:'http://bit.ly/claim',message:'Limited time bonus, act now',unlimited:false,known:false}
+  }[name];
+  document.getElementById('fType').value=s.type; document.getElementById('fTo').value=s.to;
+  document.getElementById('fAmount').value=s.amount; document.getElementById('fToken').value=s.token;
+  document.getElementById('fOrigin').value=s.origin; document.getElementById('fMessage').value=s.message;
+  document.getElementById('fUnlimited').checked=s.unlimited; document.getElementById('fKnown').checked=s.known;
+  preview();
+}
+function riskColor(level){ return {LOW:'#22c55e',MEDIUM:'#eab308',HIGH:'#f97316',CRITICAL:'#ef4444'}[level]; }
 function explainHtml(tx){
-  var ex = tx.explanation || SignGuard.explain(tx);
-  var h = '<b>Artinya buat kamu, risiko ' + ex.risk + ':</b><ul>' +
-    ex.lines.map(function(l){return '<li>'+l+'</li>';}).join('') + '</ul>';
-  ex.warnings.forEach(function(w){ h += '<div class="warn">Peringatan: ' + w + '</div>'; });
-  return h;
+  var ex = SignGuard.explain(tx, policy());
+  var h = '<div class="row"><b>What this really means</b>' +
+    '<span class="pill risk-'+ex.risk+'">'+ex.risk+' RISK '+ex.score+'/100</span>' +
+    '<span class="pill draft">'+esc(ex.verdict.replace(/_/g,' '))+'</span>' +
+    '<span class="muted">needs '+ex.requiredSignatures+' of 3 signatures</span></div>' +
+    '<div class="meter"><i style="width:'+ex.score+'%;background:'+riskColor(ex.risk)+'"></i></div><ul>' +
+    ex.lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join('') + '</ul>';
+  if(!ex.findings.length) h += '<div class="finding low">No risk findings. Trusted origin, known recipient, normal amount.</div>';
+  ex.findings.forEach(function(f){
+    h += '<div class="finding '+f.severity+'"><b>'+esc(f.code)+'</b> (+'+f.points+') — '+esc(f.message)+'</div>';
+  });
+  return {html:h, level:ex.risk};
 }
 function preview(){
-  document.getElementById('explainBox').innerHTML = explainHtml(formTx());
+  var r = explainHtml(formTx());
+  var box = document.getElementById('explainBox');
+  box.innerHTML = r.html;
+  box.className = 'explain' + (r.level==='CRITICAL'?' critical':r.level==='HIGH'?' high':'');
 }
 function createAndSign(){
-  var tx = SignGuard.createTx(formTx(), state.threshold);
-  SignGuard.sign(tx, 'owner');
+  var tx = SignGuard.createTx(formTx(), policy(), state.audit);
+  var r = SignGuard.sign(tx, 'owner', state.audit);
   state.txs.unshift(tx); save();
-  show(tx.status === 'sent' ? 'history' : 'approve');
+  if(!r.ok) alert(r.reason);
+  show(tx.status === 'sent' ? 'approve' : 'approve');
 }
 function act(id, action){
   var tx = state.txs.find(function(t){return t.id===id;});
   var who = document.getElementById('approveAs').value;
-  var r = action === 'sign' ? SignGuard.sign(tx, who) : SignGuard.reject(tx, who);
+  var r = action === 'sign' ? SignGuard.sign(tx, who, state.audit) : SignGuard.reject(tx, who, state.audit);
   if(!r.ok) alert(r.reason);
   save();
 }
 function txHtml(tx, withActions){
   var sigs = SignGuard.SIGNERS.map(function(s){
     var done = tx.signatures.indexOf(s.id) !== -1;
-    return '<span class="sig'+(done?' done':'')+'">'+(done?'✓ ':'')+s.name+'</span>';
+    return '<span class="sig'+(done?' done':'')+'">'+(done?'✓ ':'')+esc(s.name)+'</span>';
   }).join('');
-  var h = '<div class="tx"><div class="row"><b>'+tx.id+'</b>' +
+  var risk = tx.risk || SignGuard.analyzeRisk(tx, policy());
+  var h = '<div class="tx"><div class="row"><b>'+esc(tx.id)+'</b>' +
     '<span class="pill '+tx.status+'">'+tx.status.toUpperCase()+'</span>' +
-    '<span>'+tx.amount+' '+tx.token+' → '+tx.to+'</span></div>' +
-    '<div class="sigs">'+sigs+' <span class="muted">'+tx.signatures.length+'/'+tx.threshold+' signature</span></div>' +
-    '<div class="explain">'+explainHtml(tx)+'</div>';
-  if(tx.status==='pending') h += '<p class="muted">Belum terkirim. Dana belum bergerak.</p>';
-  if(tx.status==='sent') h += '<p>✅ Terkirim penuh. Hash demo: '+tx.txHash+'</p>';
-  if(tx.status==='rejected') h += '<p>⛔ Ditolak guardian. Dana tidak bergerak.</p>';
+    '<span class="pill risk-'+risk.level+'">'+risk.level+' '+risk.score+'/100</span>' +
+    '<span>'+esc(tx.amount)+' '+esc(tx.token)+' → '+esc(tx.to)+'</span></div>' +
+    '<div class="sigs">'+sigs+' <span class="muted">'+tx.signatures.length+'/'+tx.threshold+' signatures</span></div>' +
+    '<div class="explain'+(risk.level==='CRITICAL'?' critical':risk.level==='HIGH'?' high':'')+'">'+explainHtml(tx).html+'</div>';
+  if(tx.status==='pending') h += '<p class="muted">Held by SignGuard. Funds have not moved.</p>';
+  if(tx.status==='sent') h += '<p>Sent in full after guardian threshold. Demo hash: <code>'+esc(tx.txHash)+'</code></p>';
+  if(tx.status==='rejected') h += '<p>Rejected by guardian. Funds did not move.</p>';
   if(withActions && tx.status==='pending'){
-    h += '<div class="row"><button class="btn" onclick="act(\''+tx.id+'\',\'sign\')">Approve — signature berikutnya</button>' +
-         '<button class="btn danger" onclick="act(\''+tx.id+'\',\'reject\')">Tolak</button></div>';
+    h += '<div class="row"><button class="btn" onclick="act(\''+esc(tx.id)+'\',\'sign\')">Approve — next signature</button>' +
+         '<button class="btn danger" onclick="act(\''+esc(tx.id)+'\',\'reject\')">Reject</button></div>';
   }
   return h + '</div>';
 }
-function saveThreshold(){
-  state.threshold = Number(document.getElementById('thresholdSel').value);
-  document.getElementById('thresholdNote').textContent =
-    'Aturan baru berlaku untuk transaksi berikutnya: ' + state.threshold + ' dari 3 signature.';
+function savePolicy(){
+  state.policy = {baseThreshold:Number(document.getElementById('baseSel').value),
+    highRiskThreshold:Number(document.getElementById('highSel').value), criticalThreshold:3,
+    blockCritical:document.getElementById('blockCritical').checked};
+  SignGuard.appendAudit(state.audit,{actor:'owner',action:'POLICY_UPDATED',
+    detail:'base '+state.policy.baseThreshold+'/3, high-risk '+state.policy.highRiskThreshold+'/3, blockCritical='+state.policy.blockCritical});
+  document.getElementById('policyNote').textContent = 'Policy saved and written to the audit log. Applies to new requests.';
   save();
+}
+function verifyAudit(){
+  var r = SignGuard.verifyAuditLog(state.audit);
+  document.getElementById('auditVerdict').textContent = r.ok
+    ? 'Chain verified: '+r.entries+' entries, no tampering detected.'
+    : 'TAMPERING DETECTED at entry #'+r.atSeq+': '+r.reason;
 }
 function render(){
   var pending = state.txs.filter(function(t){return t.status==='pending';});
-  var sent = state.txs.filter(function(t){return t.status==='sent';});
+  var blocked = state.txs.filter(function(t){return t.status==='rejected';});
   document.getElementById('pendingBadge').textContent = pending.length;
   document.getElementById('pendingCount').textContent = pending.length;
-  document.getElementById('sentCount').textContent = sent.length;
-  document.getElementById('ruleText').textContent = state.threshold + ' dari 3';
-  document.getElementById('thresholdSel').value = String(state.threshold);
+  document.getElementById('blockedCount').textContent = blocked.length;
+  document.getElementById('ruleText').textContent = state.policy.baseThreshold + ' of 3';
+  document.getElementById('baseSel').value = String(state.policy.baseThreshold);
+  document.getElementById('highSel').value = String(state.policy.highRiskThreshold);
+  document.getElementById('blockCritical').checked = !!state.policy.blockCritical;
   document.getElementById('signerList').innerHTML = SignGuard.SIGNERS.map(function(s){
-    return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #26305a">' +
-      '<span><b>'+s.name+'</b> <span class="muted">'+s.role+'</span></span><span class="muted">'+s.address+'</span></div>';
+    return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #1d2740">' +
+      '<span><b>'+esc(s.name)+'</b> <span class="muted">'+esc(s.role)+'</span></span><span class="muted">'+esc(s.address)+'</span></div>';
   }).join('');
   document.getElementById('pendingList').innerHTML = pending.length ?
     pending.map(function(t){return txHtml(t,true);}).join('') :
-    '<p class="muted">Tidak ada transaksi menunggu approval.</p>';
+    '<p class="muted">Nothing waiting for guardian approval.</p>';
   document.getElementById('historyList').innerHTML = state.txs.length ?
     state.txs.map(function(t){return txHtml(t,false);}).join('') :
-    '<p class="muted">Belum ada transaksi.</p>';
+    '<p class="muted">No transactions yet.</p>';
+  document.getElementById('auditBody').innerHTML = state.audit.map(function(e){
+    return '<tr><td>'+e.seq+'</td><td>'+esc(e.at.replace('T',' ').slice(0,19))+'</td><td>'+esc(e.actor)+'</td>' +
+      '<td><b>'+esc(e.action)+'</b>'+(e.txId?'<br><span class="muted">'+esc(e.txId)+'</span>':'')+'</td>' +
+      '<td>'+esc(e.detail)+'</td><td><code>'+esc(e.hash)+'</code><br><span class="muted">prev '+esc(e.prev)+'</span></td></tr>';
+  }).join('');
 }
 preview(); render();
+if(location.hash){ var h=location.hash.slice(1);
+  if(h.indexOf('create-')===0){ show('create'); scenario(h.slice(7)); }
+  else if(document.getElementById('page-'+h)) show(h);
+}
 </script>
 </body>
 </html>
