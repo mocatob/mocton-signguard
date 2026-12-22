@@ -1,0 +1,1 @@
+{"dependencies":{"@forge/api":"^5.0.0"},"description":"AllowanceGate: Rovo agent guard that checks AI agent spend/action requests against a team allowance policy in Jira.","engines":{"node":">=20"},"main":"src/index.js","name":"allowance-gate","private":true,"scripts":{"test":"node --test test/guard.test.js"},"version":"0.1.0"}

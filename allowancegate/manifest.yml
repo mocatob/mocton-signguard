@@ -1,0 +1,100 @@
+# AllowanceGate — Forge manifest.
+# IMPORTANT: replace app.id with the id written by `forge create`
+# (or `forge register`) before `forge deploy`. The placeholder below
+# will not deploy as-is; that step needs the free Atlassian developer account.
+modules:
+  rovo:agent:
+    - key: allowance-gate-agent
+      name: AllowanceGate
+      description: Checks AI agent action and spend requests against the team allowance policy before they run.
+      prompt: >
+        You are AllowanceGate, a guard for AI agents working in Jira.
+        Before any agent spends money or takes a risky action, check it.
+        Jobs:
+        a. Evaluate one agent action: collect agentId, actionType, vendor,
+           estimatedCostUsd and spentTodayUsd, then call evaluate-agent-action.
+           Report the decision (ALLOW, HOLD or DENY), risk score and every
+           reason verbatim. Never upgrade a HOLD or DENY to ALLOW yourself;
+           a HOLD needs a named human approver.
+        b. Scan a Jira issue: ask for the issue key, call scan-issue, and
+           summarise how many embedded AGENT-REQUEST lines are ALLOW, HOLD
+           and DENY, with reasons for each non-ALLOW verdict.
+        c. Explain the policy: call get-allowance-policy and summarise caps,
+           allowlisted vendors and high-risk actions.
+        Guardrails: you never execute payments, deployments or deletions.
+        You only return a decision. If inputs are missing, ask for them.
+      conversationStarters:
+        - Check an agent action against our allowance policy
+        - Scan a Jira issue for agent requests
+        - What is our current agent allowance policy?
+      actions:
+        - evaluate-agent-action
+        - scan-issue
+        - get-allowance-policy
+  action:
+    - key: evaluate-agent-action
+      name: Evaluate agent action
+      function: evaluateAgentAction
+      description: Returns ALLOW, HOLD or DENY for one AI agent action under the team allowance policy.
+      actionVerb: GET
+      inputs:
+        agentId:
+          title: Agent ID
+          type: string
+          description: Identifier of the agent requesting the action.
+          required: true
+        actionType:
+          title: Action type
+          type: string
+          description: e.g. payment, deploy-production, merge, api-call, delete.
+          required: true
+        vendor:
+          title: Vendor
+          type: string
+          description: Vendor the action would pay or call, e.g. aws, github, openai.
+          required: false
+        estimatedCostUsd:
+          title: Estimated cost (USD)
+          type: number
+          description: Estimated cost of the action in USD. Use 0 for free actions.
+          required: false
+        spentTodayUsd:
+          title: Spent today (USD)
+          type: number
+          description: Allowance already spent today in USD.
+          required: false
+    - key: scan-issue
+      name: Scan Jira issue for agent requests
+      function: scanIssue
+      description: Reads a Jira issue and evaluates every embedded AGENT-REQUEST line against the allowance policy.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          description: Jira issue key, e.g. OPS-42.
+          required: true
+        spentTodayUsd:
+          title: Spent today (USD)
+          type: number
+          description: Allowance already spent today in USD.
+          required: false
+    - key: get-allowance-policy
+      name: Get allowance policy
+      function: getAllowancePolicy
+      description: Returns the current caps, allowlisted vendors and high-risk actions.
+      actionVerb: GET
+  function:
+    - key: evaluateAgentAction
+      handler: index.evaluateAgentAction
+    - key: scanIssue
+      handler: index.scanIssue
+    - key: getAllowancePolicy
+      handler: index.getAllowancePolicy
+app:
+  runtime:
+    name: nodejs24.x
+  id: REPLACE_WITH_FORGE_CREATE_APP_ID
+permissions:
+  scopes:
+    - read:jira-work
