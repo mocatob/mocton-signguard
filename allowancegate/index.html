@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AllowanceGate, AI agents ask Jira before they spend</title>
+<meta name="description" content="A Rovo agent for Jira that answers ALLOW, HOLD or DENY against a team allowance policy, with reasons a human can act on">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#070907;color:#f4f7f0;line-height:1.55}
+.wrap{max-width:1060px;margin:auto;padding:28px 18px 56px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:34px 0 26px}
+.eyebrow{color:#b7f34a;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(38px,7vw,72px);line-height:.98;margin:12px 0}h1 span{color:#b7f34a}
+.lede{font-size:19px;color:#cbd5c0;max-width:620px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{border:1px solid #33402c;border-radius:999px;padding:7px 12px;color:#dce8cf;background:#10150e}
+.card{background:#10150e;border:1px solid #2b3824;border-radius:22px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #3a4a31;background:#0a0e08;color:#fff;font:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid #b7f34a;outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.preset{background:#182112;color:#e8f5d8;border:1px solid #3a4a31;border-radius:999px;padding:8px 12px;cursor:pointer}
+#go{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:#b7f34a;color:#10150e;font-weight:850;font-size:17px;cursor:pointer}
+.meter{height:12px;background:#222b1d;border-radius:999px;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:#b7f34a;width:20%;transition:width .35s}
+.verdict{font-size:44px;font-weight:900;letter-spacing:.02em}.allow{color:#b7f34a}.hold{color:#ffcf5c}.deny{color:#ff7a6b}
+#reasons{padding-left:20px;color:#dbe6cf}.muted{color:#9fb08f}code{background:#1a2414;padding:2px 6px;border-radius:6px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.step{background:#0d120b;border:1px solid #26331f;border-radius:18px;padding:18px}
+@media(max-width:820px){.hero,.grid,.steps{grid-template-columns:1fr}.wrap{padding-top:14px}}
+</style></head><body><main class="wrap">
+<section class="hero"><div>
+<div class="eyebrow">Codegeist 2026, Apps for Software Teams</div>
+<h1>AI agents ask <span>Jira</span> before they spend</h1>
+<p class="lede">AllowanceGate is a Rovo agent that checks every agent spend and risky action against your team allowance policy, then answers ALLOW, HOLD or DENY with reasons a named human can act on</p>
+<div class="pills"><span class="pill">$50 daily cap</span><span class="pill">$10 per action</span><span class="pill">Approval at $5</span><span class="pill">Vendor allowlist</span><span class="pill">Fail closed</span></div>
+</div><div class="card" aria-label="Policy summary"><h2>Policy at a glance</h2>
+<p>High risk actions always HOLD, payment, production deploy, delete, external send and credential change</p>
+<p>Unknown vendors HOLD. Over cap requests DENY. Invalid input DENYs, never ALLOWs</p>
+<p class="muted">Deterministic rules, same request same verdict, no LLM opinion and no money moves</p></div></section>
+
+<section class="grid">
+<div class="card"><h2>Try the gate</h2><p class="muted">Same rules as the Forge app, presets show the three verdicts</p>
+<div class="presets">
+<button class="preset" data-p="allow">Small API call</button>
+<button class="preset" data-p="hold">Production deploy</button>
+<button class="preset" data-p="deny">Over cap payment</button>
+<button class="preset" data-p="unknown">Unknown vendor</button></div>
+<label for="agent">Agent ID</label><input id="agent" value="deploy-bot">
+<label for="action">Action</label><select id="action"><option>api-call</option><option selected>deploy-production</option><option>payment</option><option>merge</option><option>delete</option><option>external-send</option><option>credential-change</option></select>
+<label for="vendor">Vendor</label><input id="vendor" value="aws">
+<label for="cost">Estimated cost USD</label><input id="cost" type="number" min="0" step="0.01" value="3.50">
+<label for="spent">Spent today USD</label><input id="spent" type="number" min="0" step="0.01" value="10">
+<button id="go">Evaluate request</button></div>
+
+<div class="card" aria-live="polite"><h2>Verdict</h2><div id="decision" class="verdict hold">HOLD</div>
+<p id="summary">Production deploy needs a human approver</p><ul id="reasons"></ul>
+<h3>Daily allowance</h3><div class="meter"><i id="bar"></i></div><p id="remaining" class="muted"></p>
+<p class="muted">In Jira, scan an issue containing <code>AGENT-REQUEST agent=deploy-bot action=deploy-production vendor=aws cost=3.50</code> and only ALLOW verdicts consume the simulated budget</p></div>
+</section>
+
+<section class="steps">
+<div class="step"><h3>1, Agent declares intent</h3><p>The request lives in the ticket, visible to the whole team</p></div>
+<div class="step"><h3>2, Gate judges policy</h3><p>Caps, allowlist and risk rules return a reproducible verdict</p></div>
+<div class="step"><h3>3, Human clears HOLDs</h3><p>Risky work waits for a named approver, not a model opinion</p></div>
+</section>
+<p class="muted">Built with Atlassian Forge, Rovo, Jira Cloud and JavaScript. Tests 11 of 11 pass</p>
+</main><script>
+const HIGH=['payment','deploy-production','delete','external-send','credential-change'];
+const ALLOW_V=['aws','github','atlassian','openai','anthropic'];
+const $=id=>document.getElementById(id);
+const presets={allow:['api-bot','api-call','openai','1.20','10'],hold:['deploy-bot','deploy-production','aws','3.50','10'],deny:['pay-bot','payment','aws','25','10'],unknown:['research-bot','api-call','newvendor','2','10']};
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{const p=presets[b.dataset.p];$('agent').value=p[0];$('action').value=p[1];$('vendor').value=p[2];$('cost').value=p[3];$('spent').value=p[4];evaluate();});
+function evaluate(){
+ const agent=$('agent').value.trim(),action=$('action').value,vendor=$('vendor').value.trim().toLowerCase();
+ const cost=parseFloat($('cost').value),spent=parseFloat($('spent').value);
+ const remaining=Math.max(0,50-(isNaN(spent)?0:spent));let decision='ALLOW';const reasons=[];
+ if(!agent||isNaN(cost)||cost<0||isNaN(spent)||spent<0){decision='DENY';reasons.push('Invalid input, fail closed');}
+ else if(cost>10){decision='DENY';reasons.push('$'+cost.toFixed(2)+' exceeds the $10 per action cap');}
+ else if(cost>remaining){decision='DENY';reasons.push('$'+cost.toFixed(2)+' exceeds remaining daily allowance $'+remaining.toFixed(2));}
+ else{
+  if(HIGH.includes(action)){decision='HOLD';reasons.push(action+' is high risk and always needs a human approver');}
+  if(vendor&&!ALLOW_V.includes(vendor)){decision='HOLD';reasons.push('Vendor '+vendor+' is not on the allowlist');}
+  if(cost>=5&&decision==='ALLOW'){decision='HOLD';reasons.push('$'+cost.toFixed(2)+' is at or above the $5 approval threshold');}
+  if(decision==='ALLOW')reasons.push('Within allowance, $'+cost.toFixed(2)+' of $'+remaining.toFixed(2)+' remaining today');
+ }
+ const d=$('decision');d.textContent=decision;d.className='verdict '+decision.toLowerCase();
+ $('summary').textContent=(agent||'agent')+' / '+action+' / '+(vendor||'no vendor')+' / $'+(isNaN(cost)?'0.00':cost.toFixed(2));
+ $('reasons').innerHTML=reasons.map(r=>'<li>'+r.replace(/[<>&]/g,'')+'</li>').join('');
+ $('bar').style.width=Math.min(100,Math.max(0,(isNaN(spent)?0:spent)/50*100))+'%';
+ $('remaining').textContent='$'+remaining.toFixed(2)+' remaining of $50 today';
+}
+$('go').onclick=evaluate;evaluate();
+</script></body></html>

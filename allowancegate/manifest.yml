@@ -94,7 +94,7 @@ modules:
 app:
   runtime:
     name: nodejs24.x
-  id: REPLACE_WITH_FORGE_CREATE_APP_ID
+  id: ari:cloud:ecosystem::app/da493390-32bc-4f66-836e-384d700a46af
 permissions:
   scopes:
     - read:jira-work

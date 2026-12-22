@@ -36,6 +36,15 @@ high-risk actions (payment, deploy-production, delete, external-send,
 credential-change) always HOLD. Unknown vendor HOLDs. Over-cap DENYs.
 Invalid input DENYs, never ALLOWs.
 
+## Try it in 60 seconds
+
+Open `index.html`, tap a preset, Small API call ALLOWs, Production deploy
+HOLDs, Over cap payment DENYs. Then in Jira, open Rovo chat, choose
+AllowanceGate, and scan an issue with AGENT-REQUEST lines.
+
+Demo video: https://youtu.be/kAKl20nTyGg
+Devpost: https://devpost.com/software/allowancegate
+
 ## Run the tests / demo (no Atlassian account needed)
 
 ```
@@ -68,8 +77,9 @@ conversation starter such as "Scan a Jira issue for agent requests".
   deployments or deletions, and it cannot physically stop an agent that
   ignores the verdict; enforcement wiring is the next step.
 - No Forge LLM calls are made, so there is no LLM usage charge.
-- Not yet deployed or Marketplace-listed; the installation link is created
-  at deploy time with the developer account.
+- Deployed to Forge production and installed on a Jira Cloud site on
+  22 Dec 2026. App ID da493390-32bc-4f66-836e-384d700a46af, sharing
+  enabled for judges. Not yet Marketplace-listed.
 
 ## Contact
 
